@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f3f1ea">
+<title>ZUNOZA</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23173f35'/><path d='M9 9h14L9 23h14' fill='none' stroke='%23ffd35c' stroke-width='3.5' stroke-linejoin='round' stroke-linecap='round'/></svg>">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>ZUNOZA</h1>
+  <p id="left" class="left" hidden></p>
+</header>
+
+<main id="welcome" hidden>
+  <h2>Type an idea.<br>Get a photo.</h2>
+  <p>ZUNOZA is open to invited people for now. Paste your invite code to start.</p>
+  <form id="invite-form">
+    <label for="invite">Invite code</label>
+    <input id="invite" autocomplete="off" autocapitalize="none" spellcheck="false" required maxlength="64">
+    <p id="invite-error" class="error" role="alert"></p>
+    <button class="primary">Start</button>
+  </form>
+</main>
+
+<main id="create" hidden>
+  <form id="photo-form">
+    <label for="prompt">What should the photo show?</label>
+    <textarea id="prompt" rows="3" maxlength="500" required placeholder="A cup of chai by a rainy window, warm morning light"></textarea>
+    <fieldset>
+      <legend>Shape</legend>
+      <label><input type="radio" name="shape" value="square" checked><i class="square"></i>Square</label>
+      <label><input type="radio" name="shape" value="tall"><i class="tall"></i>Tall</label>
+      <label><input type="radio" name="shape" value="wide"><i class="wide"></i>Wide</label>
+    </fieldset>
+    <button id="make" class="primary">Make photo</button>
+    <p id="photo-error" class="error" role="alert"></p>
+  </form>
+
+  <section id="result" aria-live="polite" hidden>
+    <div id="frame"><img id="photo" alt=""><span id="making">Making your photo…</span></div>
+    <div id="actions" class="actions">
+      <a id="download" class="button primary">Download</a>
+      <button id="again" type="button" class="button">Try again</button>
+    </div>
+  </section>
+
+  <section id="creations" hidden>
+    <h2>My creations</h2>
+    <p class="note">Saved only on this device. Download the ones you want to keep.</p>
+    <ul id="grid"></ul>
+  </section>
+</main>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>
