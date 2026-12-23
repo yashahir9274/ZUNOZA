@@ -8,11 +8,18 @@ const today = () => new Date().toISOString().slice(0, 10);
 let verdict: string;
 let photoStatus: number;
 let photosMade: number;
+let rawAnswer: boolean;
+let editVerdict: string;
+let sentForm: FormData;
 
 const AI = {
-  async run(model: string) {
+  async run(model: string, input: any) {
     if (model.includes("llama-guard")) return { response: verdict };
+    if (model.includes("gemma")) return { choices: [{ message: { content: editVerdict } }] };
+    const { body, contentType } = input.multipart;
+    sentForm = await new Response(body, { headers: { "Content-Type": contentType } }).formData();
     photosMade++;
+    if (!rawAnswer) return { image: "aGk=" };
     return Response.json({ image: "aGk=" }, { status: photoStatus });
   },
 };
@@ -31,6 +38,8 @@ beforeEach(async () => {
   verdict = "\n\nsafe";
   photoStatus = 200;
   photosMade = 0;
+  rawAnswer = true;
+  editVerdict = "OK";
   await applyD1Migrations(testEnv.DB, testEnv.TEST_MIGRATIONS);
   await testEnv.DB.batch([
     testEnv.DB.prepare("DELETE FROM usage"),
@@ -50,6 +59,13 @@ test("returns the photo and counts it", async () => {
   expect(response.status).toBe(200);
   expect(await response.json()).toEqual({ image: "aGk=" });
   expect(await left()).toBe(1);
+});
+
+test("accepts an answer that is already decoded", async () => {
+  rawAnswer = false;
+  const response = await make();
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual({ image: "aGk=" });
 });
 
 test("stops at the personal limit, also when requests arrive together", async () => {
@@ -95,4 +111,38 @@ test("rejects bad input", async () => {
   expect((await make("good", "x".repeat(501))).status).toBe(400);
   expect((await make("good", "a cat", "toString")).status).toBe(400);
   expect(await left()).toBe(2);
+});
+
+const JPEG = "/9j/4AAQ";
+const edit = (change: Record<string, unknown> = {}) =>
+  call("/api/edits", "good", { prompt: "make the background a beach", image: JPEG, width: 512, height: 341, ...change });
+
+test("sends the uploaded photo to be edited, keeping its shape", async () => {
+  expect((await edit()).status).toBe(200);
+  expect([sentForm.get("width"), sentForm.get("height")]).toEqual(["1024", "688"]);
+  expect((sentForm.get("input_image_0") as unknown as File).size).toBe(6);
+  expect(await left()).toBe(1);
+  expect(await testEnv.DB.prepare("SELECT neurons FROM spend").first("neurons")).toBe(137);
+});
+
+test.each([
+  ["FAKE", "fake_edit"],
+  ["CHILD", "child_edit"],
+  ["SEXUAL", "not_allowed"],
+  ["HARMFUL", "not_allowed"],
+  ["OK, sure", "not_allowed"],
+])("refuses an edit on verdict %s", async (answer, error) => {
+  editVerdict = answer;
+  const response = await edit();
+  expect(response.status).toBe(422);
+  expect(await response.json()).toEqual({ error });
+  expect(photosMade).toBe(0);
+  expect(await left()).toBe(2);
+});
+
+test("rejects uploads that are not a small JPEG", async () => {
+  for (const change of [{ image: "iVBORw0K" }, { image: "/9j/<x>" }, { image: undefined }, { width: 2000 }, { height: 1.5 }]) {
+    expect((await edit(change)).status).toBe(400);
+  }
+  expect((await edit({ image: JPEG + "A".repeat(400_000) })).status).toBe(400);
 });

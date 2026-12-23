@@ -28,9 +28,18 @@
 
 <main id="create" hidden>
   <form id="photo-form">
-    <label for="prompt">What should the photo show?</label>
+    <fieldset class="modes">
+      <legend class="hidden">What do you want to do?</legend>
+      <label><input type="radio" name="mode" value="new" checked>New photo</label>
+      <label><input type="radio" name="mode" value="edit">Edit my photo</label>
+    </fieldset>
+    <div id="picker" hidden>
+      <label class="pick"><input type="file" id="file" accept="image/*"><img id="source" alt="The photo you chose" hidden><span id="pick-text">Choose a photo</span></label>
+      <p class="note">ZUNOZA does not keep your photo. It is only used to make the edit.</p>
+    </div>
+    <label for="prompt" id="prompt-label">What should the photo show?</label>
     <textarea id="prompt" rows="3" maxlength="500" required placeholder="A cup of chai by a rainy window, warm morning light"></textarea>
-    <fieldset>
+    <fieldset id="shapes">
       <legend>Shape</legend>
       <label><input type="radio" name="shape" value="square" checked><i class="square"></i>Square</label>
       <label><input type="radio" name="shape" value="tall"><i class="tall"></i>Tall</label>
@@ -45,6 +54,7 @@
     <div id="actions" class="actions">
       <a id="download" class="button primary">Download</a>
       <button id="again" type="button" class="button">Try again</button>
+      <button id="edit-this" type="button" class="button">Edit this photo</button>
     </div>
   </section>
 
