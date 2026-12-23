@@ -74,6 +74,16 @@ test.each(["\n\nunsafe\nS4", "\n\nunsafe\nS6,S12", "unsafe", "", "maybe"])("refu
   expect(await left()).toBe(2);
 });
 
+test.each([
+  ["\n\nunsafe\nS5", "real_person"],
+  ["\n\nunsafe\nS6,S8", "real_person"],
+  ["\n\nunsafe\nS5,S12", "not_allowed"],
+])("says why on verdict %j", async (answer, error) => {
+  verdict = answer;
+  expect(await (await make()).json()).toEqual({ error });
+  expect(photosMade).toBe(0);
+});
+
 test("gives the try back when the photo fails", async () => {
   photoStatus = 500;
   expect((await make()).status).toBe(502);

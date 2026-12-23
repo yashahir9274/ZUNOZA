@@ -1,4 +1,4 @@
-import { isAllowed } from "./safety";
+import { checkIdea } from "./safety";
 import { findInvite, photosToday, releasePhoto, reserveNeurons, reservePhoto, type Invite } from "./limits";
 
 const PHOTO_MODEL = "@cf/black-forest-labs/flux-2-klein-4b";
@@ -47,7 +47,8 @@ async function makePhoto(request: Request, env: Env, invite: Invite): Promise<Re
   let made = false;
   try {
     if (!(await reserveNeurons(env.DB, day, SAFETY_NEURONS, DAILY_NEURONS))) return fail(429, "app_limit");
-    if (!(await isAllowed(env.AI, input.prompt))) return fail(422, "not_allowed");
+    const verdict = await checkIdea(env.AI, input.prompt);
+    if (verdict !== "ok") return fail(422, verdict);
     if (!(await reserveNeurons(env.DB, day, PHOTO_NEURONS, DAILY_NEURONS))) return fail(429, "app_limit");
 
     const { width, height } = SHAPES[input.shape];

@@ -9,7 +9,8 @@ const resetTime = () =>
 
 const MESSAGES = {
   bad_request: () => "Please describe the photo in up to 500 letters.",
-  not_allowed: () => "We can't make this photo. Please try a different idea.",
+  real_person: () => "ZUNOZA can't make photos of real people or known characters. Remove the name and describe the look instead, like \"a stylish young man in sunglasses\".",
+  not_allowed: () => "This idea may be unsafe, such as nudity or violence. Please try a different one.",
   your_limit: () => `You have used all your photos for today. You get more at ${resetTime()}.`,
   app_limit: () => `Today's free photos are finished for everyone. More come at ${resetTime()}.`,
   photo_failed: () => "The photo didn't work this time. Please try again.",
